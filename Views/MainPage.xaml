@@ -1,0 +1,49 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="OddsConverter.MainPage">
+    <Grid RowDefinitions="*, *, Auto">
+        <Grid Grid.Row="0" ColumnDefinitions="*, *">
+            <Border Grid.Column="0" Stroke="{StaticResource Primary}" Margin="10">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="5"/>
+                </Border.StrokeShape>
+                <VerticalStackLayout>
+                    <Label>Convert from</Label>
+                    <RadioButton x:Name="DecimalOddsFrom" GroupName="From" Content="Decimal odds" />
+                    <RadioButton x:Name="FractionlOddsFrom" GroupName="From" Content="Fraction odds" />
+                    <RadioButton x:Name="AmericanOddsFrom" GroupName="From" Content="American odds" />
+                    <RadioButton x:Name="SharesFrom" GroupName="From" Content="Shares" />
+                </VerticalStackLayout>
+            </Border>
+            <Border Grid.Column="1" Stroke="{StaticResource Primary}" Margin="10">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="5"/>
+                </Border.StrokeShape>
+                <VerticalStackLayout Grid.Column="1">
+                    <Label>Convert to</Label>
+                    <RadioButton x:Name="DecimalOddsTo" GroupName="To" Content="Decimal odds" />
+                    <RadioButton x:Name="FractionlOddsTo" GroupName="To" Content="Fraction odds" />
+                    <RadioButton x:Name="AmericanOddsTo" GroupName="To" Content="American odds" />
+                    <RadioButton x:Name="SharesTo" GroupName="To" Content="Shares" />
+                </VerticalStackLayout>
+            </Border>
+        </Grid>
+        <Grid Grid.Row="1" RowDefinitions="*, *">
+            <Grid Grid.Row="0">
+                <Label>Parameters</Label>
+            </Grid>
+            <Grid Grid.Row="1" RowDefinitions="*, Auto">
+                <VerticalStackLayout Grid.Column="0" Margin="5">
+                    <Label>Odds</Label>
+                    <Entry />
+                </VerticalStackLayout>
+                <VerticalStackLayout Grid.Column="1" Margin="5">
+                    <Label>Size</Label>
+                    <Entry />
+                </VerticalStackLayout>
+            </Grid>
+        </Grid>
+    </Grid>
+
+</ContentPage>
