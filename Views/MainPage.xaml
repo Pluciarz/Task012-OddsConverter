@@ -1,48 +1,123 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:models="clr-namespace:OddsConverter.Models"
+             xmlns:vm="clr-namespace:OddsConverter.ViewModels"
+             xmlns:behaviors="clr-namespace:OddsConverter.Behaviors"
              x:Class="OddsConverter.MainPage">
-    <Grid RowDefinitions="*, *, Auto">
-        <Grid Grid.Row="0" ColumnDefinitions="*, *">
-            <Border Grid.Column="0" Stroke="{StaticResource Primary}" Margin="10">
+
+    <ContentPage.BindingContext>
+        <vm:MainViewModel />
+    </ContentPage.BindingContext>
+
+    <Grid RowDefinitions="Auto, Auto, *" ColumnDefinitions="*">
+        <Grid Grid.Row="0" ColumnDefinitions="*, *" RowSpacing="0">
+            <Border Grid.Column="0" Stroke="{StaticResource Primary}" Margin="15">
                 <Border.StrokeShape>
-                    <RoundRectangle CornerRadius="5"/>
+                    <RoundRectangle CornerRadius="6"/>
                 </Border.StrokeShape>
-                <VerticalStackLayout>
-                    <Label>Convert from</Label>
-                    <RadioButton x:Name="DecimalOddsFrom" GroupName="From" Content="Decimal odds" />
-                    <RadioButton x:Name="FractionlOddsFrom" GroupName="From" Content="Fraction odds" />
-                    <RadioButton x:Name="AmericanOddsFrom" GroupName="From" Content="American odds" />
-                    <RadioButton x:Name="SharesFrom" GroupName="From" Content="Shares" />
+                <VerticalStackLayout Padding="12" Spacing="6">
+                    <Label Text="Convert from" HorizontalOptions="Center" FontAttributes="Bold" FontSize="20"/>
+                    <VerticalStackLayout Spacing="4">
+                        <RadioButton GroupName="From" Content="Decimal odds" 
+                                     IsChecked="{Binding InputNotation, Mode=TwoWay, Converter={StaticResource EnumToBooleanConverter}, ConverterParameter=Decimal}" />
+                        <RadioButton GroupName="From" Content="Fraction odds"
+                                     IsChecked="{Binding InputNotation, Mode=TwoWay, Converter={StaticResource EnumToBooleanConverter}, ConverterParameter=Fractional}" />
+                        <RadioButton GroupName="From" Content="American odds"
+                                     IsChecked="{Binding InputNotation, Mode=TwoWay, Converter={StaticResource EnumToBooleanConverter}, ConverterParameter=American}" />
+                        <RadioButton GroupName="From" Content="Shares"
+                                     IsChecked="{Binding InputNotation, Mode=TwoWay, Converter={StaticResource EnumToBooleanConverter}, ConverterParameter=Shares}" />
+                    </VerticalStackLayout>
                 </VerticalStackLayout>
             </Border>
-            <Border Grid.Column="1" Stroke="{StaticResource Primary}" Margin="10">
+            <Border Grid.Column="1" Stroke="{StaticResource Primary}" Margin="15">
                 <Border.StrokeShape>
-                    <RoundRectangle CornerRadius="5"/>
+                    <RoundRectangle CornerRadius="6"/>
                 </Border.StrokeShape>
-                <VerticalStackLayout Grid.Column="1">
-                    <Label>Convert to</Label>
-                    <RadioButton x:Name="DecimalOddsTo" GroupName="To" Content="Decimal odds" />
-                    <RadioButton x:Name="FractionlOddsTo" GroupName="To" Content="Fraction odds" />
-                    <RadioButton x:Name="AmericanOddsTo" GroupName="To" Content="American odds" />
-                    <RadioButton x:Name="SharesTo" GroupName="To" Content="Shares" />
+                <VerticalStackLayout Padding="12" Spacing="6">
+                    <Label Text="Convert to" HorizontalOptions="Center" FontAttributes="Bold" FontSize="20"/>
+                    <VerticalStackLayout Spacing="4">
+                        <RadioButton GroupName="To" Content="Decimal odds"
+                                     IsChecked="{Binding OutputNotation, Mode=TwoWay, Converter={StaticResource EnumToBooleanConverter}, ConverterParameter=Decimal}" />
+                        <RadioButton GroupName="To" Content="Fraction odds"
+                                     IsChecked="{Binding OutputNotation, Mode=TwoWay, Converter={StaticResource EnumToBooleanConverter}, ConverterParameter=Fractional}" />
+                        <RadioButton GroupName="To" Content="American odds"
+                                     IsChecked="{Binding OutputNotation, Mode=TwoWay, Converter={StaticResource EnumToBooleanConverter}, ConverterParameter=American}" />
+                        <RadioButton GroupName="To" Content="Shares"
+                                     IsChecked="{Binding OutputNotation, Mode=TwoWay, Converter={StaticResource EnumToBooleanConverter}, ConverterParameter=Shares}" />
+                    </VerticalStackLayout>
                 </VerticalStackLayout>
             </Border>
         </Grid>
-        <Grid Grid.Row="1" RowDefinitions="*, *">
-            <Grid Grid.Row="0">
-                <Label>Parameters</Label>
-            </Grid>
-            <Grid Grid.Row="1" RowDefinitions="*, Auto">
-                <VerticalStackLayout Grid.Column="0" Margin="5">
+
+        <VerticalStackLayout Grid.Row="1" Padding="10" Spacing="10">
+            <Label Text="Parameters" Style="{StaticResource SubHeadline}" />
+
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="20">
+                <VerticalStackLayout Grid.Column="0" Spacing="8">
                     <Label>Odds</Label>
-                    <Entry />
+                    <Entry Text="{Binding Odds, Mode=TwoWay}" Placeholder="Enter odds to convert" Keyboard="Numeric" />
                 </VerticalStackLayout>
-                <VerticalStackLayout Grid.Column="1" Margin="5">
+                <VerticalStackLayout Grid.Column="1" Spacing="8">
                     <Label>Size</Label>
-                    <Entry />
+                    <Entry Text="{Binding Size, Mode=TwoWay}" Placeholder="Enter size to bet" Keyboard="Numeric" />
                 </VerticalStackLayout>
             </Grid>
+        </VerticalStackLayout>
+        <Grid Grid.Row="2" ColumnDefinitions="*,*,*" Padding="10">
+            <Border Grid.Column="0" Style="{StaticResource ResultBox}">
+                <Border.Behaviors>
+                    <behaviors:EmptyDisplayBehavior LabelName="ConvertedResultLabel" />
+                </Border.Behaviors>
+                <Grid RowDefinitions="Auto, *">
+                    <Label Text="Converted odds" Style="{StaticResource ResultTitle}" Grid.Row="0" VerticalOptions="Start" />
+                    <Label x:Name="ConvertedResultLabel" Style="{StaticResource ResultValue}" Grid.Row="1" VerticalOptions="Center" HorizontalOptions="Center">
+                        <Label.Text>
+                            <MultiBinding Converter="{StaticResource OddsFormatConverter}">
+                                <Binding Path="InputNotation" />
+                                <Binding Path="Odds" />
+                                <Binding Path="OutputNotation" />
+                            </MultiBinding>
+                        </Label.Text>
+                    </Label>
+                </Grid>
+            </Border>
+
+            <Border Grid.Column="1" Style="{StaticResource ResultBox}">
+                <Border.Behaviors>
+                    <behaviors:EmptyDisplayBehavior LabelName="PayoutResultLabel" />
+                </Border.Behaviors>
+                <Grid RowDefinitions="Auto, *">
+                    <Label Text="Payout" Style="{StaticResource ResultTitle}" Grid.Row="0" VerticalOptions="Start" />
+                    <Label x:Name="PayoutResultLabel" Style="{StaticResource ResultValue}" Grid.Row="1" VerticalOptions="Center" HorizontalOptions="Center">
+                        <Label.Text>
+                            <MultiBinding Converter="{StaticResource PayoutConverter}" ConverterParameter="Payout">
+                                <Binding Path="InputNotation" />
+                                <Binding Path="Odds" />
+                                <Binding Path="Size" />
+                            </MultiBinding>
+                        </Label.Text>
+                    </Label>
+                </Grid>
+            </Border>
+
+            <Border Grid.Column="2" Style="{StaticResource ResultBox}">
+                <Border.Behaviors>
+                    <behaviors:EmptyDisplayBehavior LabelName="WinResultLabel" />
+                </Border.Behaviors>
+                <Grid RowDefinitions="Auto, *">
+                    <Label Text="Win" Style="{StaticResource ResultTitle}" Grid.Row="0" VerticalOptions="Start" />
+                    <Label x:Name="WinResultLabel" Style="{StaticResource ResultValue}" Grid.Row="1" VerticalOptions="Center" HorizontalOptions="Center">
+                        <Label.Text>
+                            <MultiBinding Converter="{StaticResource PayoutConverter}" ConverterParameter="Win">
+                                <Binding Path="InputNotation" />
+                                <Binding Path="Odds" />
+                                <Binding Path="Size" />
+                            </MultiBinding>
+                        </Label.Text>
+                    </Label>
+                </Grid>
+            </Border>
         </Grid>
     </Grid>
 
